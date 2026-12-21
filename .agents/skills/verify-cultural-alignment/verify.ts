@@ -952,5 +952,5 @@ function timestamp() {
 }
 
 function sleep(ms: number) {
-  return new Promise((resolveSleep) => setTimeout(resolveSleep, ms))
+  return new Promise((resolveSleep) => { setTimeout(resolveSleep, ms) })
 }

@@ -633,7 +633,6 @@ export function ScenarioMedia({ media }: { media: ScenarioMediaModel }) {
       })
 
     return () => {
-      // oxlint-disable-next-line react/immutability -- This cancellation flag is local to this effect instance, not render state.
       disposed = true
 
       if (progressTimerRef.current) {
@@ -714,7 +713,6 @@ export function ScenarioMedia({ media }: { media: ScenarioMediaModel }) {
         <>
           {transitionPreview ? (
             // This exact optimizer URL is already decoded by the WebGL proxy.
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               className={styles.transitionPreview}
               src={transitionPreview.src}

@@ -55,7 +55,7 @@ export function CopyScenarioMarkdown({
         size='sm'
         data-copy-scenario-markdown
         data-state={state}
-        onClick={copyMarkdown}
+        onClick={() => void copyMarkdown()}
       >
         {state === 'success' ? (
           <CheckIcon data-icon='inline-start' />

@@ -293,7 +293,7 @@ describe('createMediaStorage', () => {
       }
     )
 
-    expect(transformToString).toHaveBeenCalledWith('utf-8')
+    expect(transformToString).toHaveBeenCalledWith('utf8')
 
     expect(commandInput(client, 0)).toEqual({
       Bucket: 'media-bucket',

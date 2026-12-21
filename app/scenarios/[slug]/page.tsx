@@ -17,7 +17,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(
-  { params }: PageProps<'/scenarios/[slug]'>,
+  { params }: { params: Promise<{ slug: string }> },
   parent: ResolvingMetadata
 ): Promise<Metadata> {
   const { slug } = await params
@@ -34,7 +34,9 @@ export async function generateMetadata(
 
 export default async function ScenarioPage({
   params
-}: PageProps<'/scenarios/[slug]'>) {
+}: {
+  params: Promise<{ slug: string }>
+}) {
   const { slug } = await params
   const scenario = contentCatalog.getScenarioPage(slug)
 

@@ -105,7 +105,7 @@ async function capture(specPath: string) {
     manifestPath,
     'utf8'
   )
-    .then((text) => JSON.parse(text))
+    .then((text) => JSON.parse(text) as Record<string, ShotRecord>)
     .catch(() => ({}))
 
   const browser = await chromium.launch({

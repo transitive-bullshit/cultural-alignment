@@ -270,7 +270,6 @@ export function SpatialGallery<
     let bounds = galleryPage.getBoundingClientRect()
 
     const updateBounds = () => {
-      // oxlint-disable-next-line react/immutability -- This DOM bounds cache is local to this effect instance, not render state.
       bounds = galleryPage.getBoundingClientRect()
     }
 
@@ -531,7 +530,6 @@ export function SpatialGallery<
             aria-hidden='true'
           >
             {/* The proxy is a single-frame bridge from WebGL into the Dossier media. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={transitionProxy.item.image.src}
               alt=''
@@ -883,7 +881,6 @@ function GalleryFallback({
             transitionTypes={['scenario-forward']}
           >
             {/* The no-WebGL fallback paints the same tiny placeholder behind its native image. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={item.image.src}
               alt={item.image.alt}

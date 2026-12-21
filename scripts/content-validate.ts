@@ -37,7 +37,7 @@ const [
   readJson('manifest.json'),
   readJson('search-documents.json'),
   readFile(join(projectRoot, 'public/content/search-index.json'), 'utf8').then(
-    JSON.parse
+    (text): unknown => JSON.parse(text)
   )
 ])
 

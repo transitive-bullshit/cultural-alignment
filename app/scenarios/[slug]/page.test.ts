@@ -21,8 +21,7 @@ describe('production scenario route', () => {
 
     const metadata = await generateMetadata(
       {
-        params: Promise.resolve({ slug }),
-        searchParams: Promise.resolve({})
+        params: Promise.resolve({ slug })
       },
       Promise.resolve({
         openGraph: { images: [{ url: 'https://example.com/global.jpg' }] }

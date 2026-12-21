@@ -1,3 +1,4 @@
+import type * as Preference from './gallery-item-size-preference'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const observer = vi.hoisted(() => ({
@@ -29,7 +30,7 @@ vi.mock('react', () => ({
 }))
 
 const storageKey = 'cultural-alignment:gallery-item-size:v1'
-let preference: typeof import('./gallery-item-size-preference')
+let preference: typeof Preference
 let events: EventTarget
 let stored: Map<string, string>
 

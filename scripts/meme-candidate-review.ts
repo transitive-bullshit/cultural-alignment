@@ -144,7 +144,7 @@ export async function prepareMemeCandidateBatch(
 ): Promise<PreparedMemeCandidateBatch> {
   const batch = parseMemeCandidateBatch(value)
   const root = dirname(resolve(manifestPath))
-  const candidateFingerprints: Record<string, string> = Object.create(null)
+  const candidateFingerprints = Object.create(null) as Record<string, string>
 
   for (const scenario of batch.scenarios) {
     for (const meme of scenario.existingMemes ?? []) {
@@ -256,7 +256,7 @@ export function restoreMemeReviewFeedback(
   bindings: CandidateBinding[],
   value: unknown
 ) {
-  const restored: Record<string, MemeReviewFeedback> = Object.create(null)
+  const restored = Object.create(null) as Record<string, MemeReviewFeedback>
 
   if (!value || typeof value !== 'object')
     throw new Error('Expected a feedback JSON object')

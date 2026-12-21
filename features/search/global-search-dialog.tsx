@@ -132,6 +132,7 @@ export function GlobalSearchDialog({
             value={query}
             onValueChange={handleQueryChange}
             placeholder='Search the cultural archive…'
+            // oxlint-disable-next-line jsx-a11y/no-autofocus -- The user explicitly opens this search dialog to type.
             autoFocus
           />
           {query.length > 0 ? (
