@@ -803,8 +803,8 @@ async function parseScenario(
       .map((tag) => tag.name)
       .toSorted(),
     // NOTE: The order of these arrays is important, so preserve order from Notion.
-    riskFamilyIds: riskFamilyIds,
-    conceptIds: conceptIds,
+    riskFamilyIds,
+    conceptIds,
     memeAttachments,
     video: parseYouTubeVideo(url(page, 'YouTube Clip', SCENARIO_PROPERTIES)),
     scene: requiredMarkdown(page, 'Scene', sceneItems),
@@ -994,7 +994,9 @@ async function readPreviousSnapshotForFastSync(): Promise<ContentSnapshot> {
           'risk-families.json',
           'concepts.json'
         ].map((name) =>
-          readFile(join(snapshotTarget, name), 'utf8').then(JSON.parse)
+          readFile(join(snapshotTarget, name), 'utf8').then((text): unknown =>
+            JSON.parse(text)
+          )
         )
       )
 
@@ -1020,7 +1022,9 @@ async function readPreviousCitationCache(): Promise<readonly Citation[]> {
       readFile(join(snapshotTarget, 'risk-families.json'), 'utf8').then(
         JSON.parse
       ),
-      readFile(join(snapshotTarget, 'concepts.json'), 'utf8').then(JSON.parse)
+      readFile(join(snapshotTarget, 'concepts.json'), 'utf8').then(
+        (text): unknown => JSON.parse(text)
+      )
     ])
 
     const citationsByHref = new Map<string, Citation>()
@@ -1030,7 +1034,7 @@ async function readPreviousCitationCache(): Promise<readonly Citation[]> {
         throw new Error('Previous taxonomy snapshot must contain an array')
       }
 
-      for (const record of collection) {
+      for (const record of collection as unknown[]) {
         if (!record || typeof record !== 'object' || !('citations' in record)) {
           continue
         }
@@ -1039,7 +1043,7 @@ async function readPreviousCitationCache(): Promise<readonly Citation[]> {
           throw new Error('Previous taxonomy citations must contain an array')
         }
 
-        for (const value of record.citations) {
+        for (const value of record.citations as unknown[]) {
           const citation = citationSchema.parse(value)
           citationsByHref.set(citation.href, citation)
         }

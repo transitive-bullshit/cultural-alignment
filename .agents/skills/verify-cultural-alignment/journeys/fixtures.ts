@@ -33,7 +33,7 @@ type Step = { step: number; label: string; url: string; files: string[] }
 type Problem = { kind: string; text: string; url: string; reason?: string }
 
 export const test = base.extend<{ evidence: Evidence }>({
-  evidence: async ({ page }, use, testInfo) => {
+  evidence: async ({ page }, provideFixture, testInfo) => {
     const root = process.env.VERIFY_EVIDENCE_DIR
     if (!root) throw new Error('Run journeys through verify.ts drive')
 
@@ -83,7 +83,7 @@ export const test = base.extend<{ evidence: Evidence }>({
       }
     })
 
-    await use({
+    await provideFixture({
       dir,
       async capture(label, { target, fullPage = false } = {}) {
         const name = next(label)

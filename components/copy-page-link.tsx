@@ -66,7 +66,7 @@ export function CopyPageLink() {
             aria-label={label}
             data-copy-page-link
             data-state={state}
-            onClick={copyLink}
+            onClick={() => void copyLink()}
           >
             <span
               className={styles.icon}

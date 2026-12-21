@@ -129,6 +129,7 @@ export function GalleryIntroDialog({
             </DialogDescription>
           </div>
 
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keep the scrollable dialog body keyboard reachable. */}
           <div className={styles.body} data-gallery-intro-scroll tabIndex={0}>
             <p className={styles.exampleLabel} data-gallery-intro-example-label>
               Example:

@@ -144,6 +144,7 @@ export function CursorCard({
 
   return (
     <>
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Forward pointer and Escape handling for the focusable child trigger. */}
       <span
         className={className}
         data-cursor-card-trigger
@@ -185,7 +186,6 @@ export function CursorCard({
                 >
                   {image ? (
                     // This primitive accepts arbitrary local or remote preview URLs.
-                    // eslint-disable-next-line @next/next/no-img-element
                     <img
                       className='[margin-block-end:0.75rem] h-auto w-full rounded-md object-cover'
                       src={image}

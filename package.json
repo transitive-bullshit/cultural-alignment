@@ -29,66 +29,67 @@
     "test:unit": "vitest run",
     "typecheck": "pnpm test:types",
     "fix": "run-s fix:*",
-    "fix:format": "oxfmt",
+    "fix:format": "oxfmt --write",
     "fix:lint": "oxlint --fix"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
-    "@fontsource-variable/geist": "^5.3.0",
-    "@fontsource-variable/geist-mono": "^5.3.0",
-    "@fontsource/barlow-condensed": "^5.3.0",
-    "@notionhq/client": "^5.31.0",
+    "@base-ui/react": "^1.10.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@notionhq/client": "^5.35.2",
     "@react-three/fiber": "^9.8.2",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
-    "framer-motion": "^14.9.1",
-    "lucide-react": "^1.69.0",
-    "next": "^16.4.5",
-    "p-map": "^7.1.1",
+    "framer-motion": "^14.14.0",
+    "lucide-react": "^1.94.0",
+    "next": "^16.5.3",
+    "p-map": "^7.1.2",
     "pdfjs-dist": "^6.5.438",
-    "radix-ui": "^1.8.1",
+    "radix-ui": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "sharp": "^0.35.5",
-    "takumi-js": "^2.19.0",
+    "sharp": "^0.35.6",
+    "takumi-js": "^2.23.2",
     "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1162.0",
+    "@aws-sdk/client-s3": "^3.1194.0",
     "@dotenvx/dotenvx": "^2.38.2",
-    "@fisch0920/config": "^2.5.0",
-    "@playwright/test": "^1.64.1",
-    "@tailwindcss/postcss": "^4.3.4",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@fisch0920/config": "^3.0.0",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
-    "lint-staged": "^17.6.0",
-    "npm-run-all2": "^9.0.4",
-    "oxfmt": "^0.76.0",
-    "oxlint": "^1.91.0",
-    "oxlint-tsgolint": "^7.0.2005",
+    "lint-staged": "^17.7.0",
+    "npm-run-all2": "^9.1.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "portless": "^0.16.0",
     "simple-git-hooks": "^2.14.0",
-    "tailwindcss": "^4.3.4",
-    "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "tailwindcss": "^4.3.5",
+    "tsrs": "^7.1.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "simple-git-hooks": {
     "pre-commit": "npx lint-staged"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
-      "oxfmt --no-error-on-unmatched-pattern",
-      "oxlint --fix"
+      "oxfmt --write --no-error-on-unmatched-pattern",
+      "oxlint --fix",
+      "oxfmt --write --no-error-on-unmatched-pattern"
     ]
   },
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.30.1"
 }

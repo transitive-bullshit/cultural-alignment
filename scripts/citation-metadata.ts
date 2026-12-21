@@ -452,7 +452,9 @@ async function fetchDoiMetadata(
     const titleValue = 'title' in message ? message.title : null
 
     const title = normalizeCitationText(
-      Array.isArray(titleValue) ? titleValue[0] : null,
+      Array.isArray(titleValue) && typeof titleValue[0] === 'string'
+        ? titleValue[0]
+        : null,
       300
     )
 
@@ -587,7 +589,7 @@ function decodeResponse(bytes: Uint8Array, contentType: string) {
   const charset = contentType.match(/charset\s*=\s*["']?([^;"'\s]+)/i)?.[1]
 
   try {
-    return new TextDecoder(charset ?? 'utf-8').decode(bytes)
+    return new TextDecoder(charset ?? 'utf8').decode(bytes)
   } catch {
     return new TextDecoder().decode(bytes)
   }

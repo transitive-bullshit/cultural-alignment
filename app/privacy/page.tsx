@@ -104,7 +104,7 @@ export default function PrivacyPage() {
             target='_blank'
             rel='noreferrer'
           >
-            Vercel's privacy documentation
+            Vercel&rsquo;s privacy documentation
           </a>{' '}
           for details about the data it collects.
         </p>
@@ -114,8 +114,8 @@ export default function PrivacyPage() {
         <p>
           The site saves some minor UX settings like the gallery introduction
           acknowledgement, spoiler warning choice, and preferred gallery
-          settings in your browser's local storage. These preferences stay on
-          your device and do not identify you. Clear the site&rsquo;s browser
+          settings in your browser&rsquo;s local storage. These preferences stay
+          on your device and do not identify you. Clear the site&rsquo;s browser
           data to remove them.
         </p>
       </InformationSection>

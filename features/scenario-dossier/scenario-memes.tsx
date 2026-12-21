@@ -552,7 +552,7 @@ export function ScenarioMemes({
               data-download-state={downloadState}
               data-scenario-meme-download
               disabled={downloadState === 'loading'}
-              onClick={downloadActiveMeme}
+              onClick={() => void downloadActiveMeme()}
             >
               {downloadState === 'success' ? (
                 <CheckIcon

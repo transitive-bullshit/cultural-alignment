@@ -65,7 +65,9 @@ function titleInitial({ title }: MediaSourceSortEntry) {
 }
 
 function releaseDecade({ releaseDate }: MediaSourceSortEntry) {
-  const year = releaseDate ? Number.parseInt(releaseDate.slice(0, 4), 10) : NaN
+  const year = releaseDate
+    ? Number.parseInt(releaseDate.slice(0, 4), 10)
+    : Number.NaN
 
   return Number.isFinite(year) ? `${Math.floor(year / 10) * 10}s` : 'Undated'
 }

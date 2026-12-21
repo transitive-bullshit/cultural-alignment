@@ -132,7 +132,7 @@ export function createMediaStorage(options: CreateMediaStorageOptions = {}) {
       throw new Error(`Media descriptor ${key} has no ETag`)
     }
 
-    const body = await response.Body.transformToString('utf-8')
+    const body = await response.Body.transformToString('utf8')
     return { body, etag: response.ETag }
   }
 

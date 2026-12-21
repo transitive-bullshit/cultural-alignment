@@ -8,6 +8,7 @@ import {
   useRef,
   type MutableRefObject
 } from 'react'
+import type { OrthographicCamera } from 'three'
 import {
   Color,
   DataTexture,
@@ -16,7 +17,6 @@ import {
   LinearFilter,
   MathUtils,
   Object3D,
-  OrthographicCamera,
   PlaneGeometry,
   RGBAFormat,
   ShaderMaterial,
@@ -1859,10 +1859,13 @@ function SpatialField({
 
   return (
     <group>
+      {/* oxlint-disable-next-line react/no-unknown-property -- object/dispose belong to the React Three Fiber renderer. */}
       <primitive object={backingMesh} dispose={null} />
       {imageMeshes.map((mesh, itemIndex) => (
+        // oxlint-disable-next-line react/no-unknown-property -- object/dispose belong to the React Three Fiber renderer.
         <primitive key={items[itemIndex]!.id} object={mesh} dispose={null} />
       ))}
+      {/* oxlint-disable-next-line react/no-unknown-property -- object/dispose belong to the React Three Fiber renderer. */}
       <primitive object={bracketMesh} dispose={null} />
     </group>
   )
@@ -1993,7 +1996,6 @@ function updateTextureLoads({
             configureTexture(loadedTexture, gl, stage)
 
             if (stage === 'placeholder') {
-              // oxlint-disable-next-line react/immutability -- Shader uniforms are mutable GPU resources.
               material.uniforms.uTexture!.value = loadedTexture
             }
           },
@@ -2007,7 +2009,6 @@ function updateTextureLoads({
         if (stage === 'full') {
           // Keep the decoded image resident even when its GPU upload is not in
           // the current binding window. Foreground rebinding is synchronous.
-          // oxlint-disable-next-line react/immutability -- Shader uniforms are mutable GPU resources.
           material.uniforms.uTexture!.value = placeholderTexture
 
           syncFullTextureBindings({
@@ -2080,10 +2081,8 @@ function loadBrowserTexture(
     settled = true
     const loadedImage = event.currentTarget as HTMLImageElement
     removeListeners(loadedImage)
-    // oxlint-disable react/immutability -- Three.js textures receive their browser image after the request settles.
     texture.image = loadedImage
     texture.needsUpdate = true
-    // oxlint-enable react/immutability
     onLoad(texture)
   }
 
@@ -2165,7 +2164,6 @@ function configureTexture(
   gl: WebGLRenderer,
   stage: TextureLoadStage
 ) {
-  // oxlint-disable react/immutability -- Three.js textures are mutable GPU resources configured after loading.
   texture.colorSpace = SRGBColorSpace
   texture.minFilter = LinearFilter
   texture.magFilter = LinearFilter
@@ -2175,7 +2173,6 @@ function configureTexture(
     stage === 'full' ? Math.min(8, gl.capabilities.getMaxAnisotropy()) : 1
 
   texture.needsUpdate = true
-  // oxlint-enable react/immutability
 }
 
 type FullTextureBindingOptions = Readonly<{
@@ -2212,7 +2209,6 @@ function syncFullTextureBindings({
     const texture = resident.get(itemIndex)
 
     if (material) {
-      // oxlint-disable-next-line react/immutability -- Shader uniforms are mutable GPU resources.
       material.uniforms.uTexture!.value = placeholderTexture
     }
 
@@ -2227,10 +2223,8 @@ function syncFullTextureBindings({
 
     // A disposed Three.js texture retains its loaded HTML image. Marking it
     // dirty recreates only the GPU upload, without a network request or blur.
-    // oxlint-disable react/immutability -- Shader uniforms and textures are mutable GPU resources.
     texture.needsUpdate = true
     material.uniforms.uTexture!.value = texture
-    // oxlint-enable react/immutability
     bound.add(itemIndex)
   }
 
@@ -2318,13 +2312,11 @@ function updateWarpUniforms(
   viewportAspect: number,
   rowGap: number
 ) {
-  // oxlint-disable react/immutability -- Shader uniforms are intentionally mutated once per frame.
   for (const material of materials) {
     material.uniforms.uWarpSpeed!.value = speed
     material.uniforms.uViewportAspect!.value = viewportAspect
     material.uniforms.uRowGap!.value = rowGap
   }
-  // oxlint-enable react/immutability
 }
 
 function setInstanceTransform(

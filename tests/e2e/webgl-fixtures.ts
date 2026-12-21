@@ -10,7 +10,10 @@ export async function disableWebGl2(page: Page) {
       value(this: HTMLCanvasElement, contextId: string, ...options: unknown[]) {
         if (contextId === 'webgl2') return null
 
-        return Reflect.apply(getContext, this, [contextId, ...options])
+        return Reflect.apply(getContext, this, [
+          contextId,
+          ...options
+        ]) as RenderingContext | null
       }
     })
   })
