@@ -133,13 +133,18 @@ test.describe('gallery introduction motion', () => {
     await page.clock.runFor(128)
     expect(await readPosition(canvas)).toBeLessThan(first)
 
-    // Stop advancing once the burst settles. Rendering several extra seconds
-    // of WebGL frames can exhaust the test timeout on a software GPU.
+    // Batch virtual frames to keep slow software-GPU runs from spending the
+    // wall-time budget on attribute round trips before the burst can settle.
+    // Probe without locator waiting: each iteration advances the paused clock.
     await expect
       .poll(
         async () => {
-          await page.clock.runFor(128)
-          return canvas.getAttribute('data-gallery-inertia-burst')
+          await page.clock.runFor(256)
+
+          return canvas.evaluateAll(
+            ([element]) =>
+              element?.getAttribute('data-gallery-inertia-burst') ?? null
+          )
         },
         { intervals: [0], timeout: 15_000 }
       )
