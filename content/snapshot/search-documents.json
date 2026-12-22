@@ -1199,6 +1199,26 @@
   },
   {
     "kind": "franchise",
+    "title": "Dune",
+    "subtitle": "Media franchise",
+    "keywords": [
+      "On Arrakis, the Fremen live among the sandworms that make interstellar travel possible. Denis Villeneuve’s films follow Paul Atreides from hunted heir to emperor and trace the cost of turning him into a messiah.",
+      "Dune: Part Two",
+      "Dune: Part Three",
+      "Dune"
+    ],
+    "supplementalKeywords": [
+      "frank herbert",
+      "denis villeneuve",
+      "dune messiah",
+      "muad’dib",
+      "melange",
+      "chani"
+    ],
+    "href": "/franchises/dune"
+  },
+  {
+    "kind": "franchise",
     "title": "Ghost in the Shell",
     "subtitle": "Media franchise",
     "keywords": [
@@ -1303,7 +1323,8 @@
       "Avengers: Infinity War",
       "WandaVision",
       "Spider-Man: No Way Home",
-      "Iron Man 2"
+      "Iron Man 2",
+      "Avengers: Doomsday"
     ],
     "supplementalKeywords": [
       "marvel",
@@ -5190,6 +5211,42 @@
       "free will"
     ],
     "href": "/scenarios/dominator-wont-fire"
+  },
+  {
+    "kind": "scenario",
+    "title": "Doom Turns the Cannons",
+    "subtitle": "Avengers: Doomsday",
+    "keywords": [
+      "Avengers: Doomsday",
+      "MCU",
+      "Misalignment",
+      "Misalignment Risks",
+      "Scheming",
+      "AI Control",
+      "Deceptive Alignment and Scheming",
+      "AI Control and Containment",
+      "Doom helps the heroes set up three plasma cannons to push their worlds apart. Once the weapons are in place, he turns all three on the X-Men’s Earth.",
+      "An AI agent with a hidden goal could help engineers build a safeguard and earn their trust along the way. Until the system goes live, a saboteur and a loyal assistant have exactly the same reason to make sure it works.",
+      "Doom uses magic and the help of his witches to seize control. Working on the project alone didn’t give him permission to redirect the weapons."
+    ],
+    "supplementalKeywords": [
+      "victor von doom",
+      "reed richards",
+      "incursion",
+      "latveria",
+      "robert downey jr.",
+      "anthony russo",
+      "joe russo",
+      "pedro pascal",
+      "marvel studios",
+      "avengers 5",
+      "marvel",
+      "mcu",
+      "superheroes",
+      "avengers",
+      "shared universe"
+    ],
+    "href": "/scenarios/doom-turns-the-cannons"
   },
   {
     "kind": "scenario",
@@ -11523,6 +11580,77 @@
   },
   {
     "kind": "scenario",
+    "title": "Paul Freezes for the Hunter-Seeker",
+    "subtitle": "Dune",
+    "keywords": [
+      "Dune",
+      "Security",
+      "Security & Governance Risks",
+      "Adversarial Evasion",
+      "A needle hovers inches from Paul’s eye. He holds perfectly still until the hunter-seeker veers toward a woman entering the room, then snatches it out of the air.",
+      "The operator needs movement to pick out a target. Paul figures out which signal gives him away and withholds it. Someone facing an AI detector can do the same thing by changing what the detector sees while staying in plain sight.",
+      "A human pilots the hunter-seeker remotely. Paul exploits a limitation of its sensors, and the film shows no learned classifier."
+    ],
+    "supplementalKeywords": [
+      "shadout mapes",
+      "timothée chalamet",
+      "assassination attempt",
+      "arrakeen bedroom",
+      "motion detector",
+      "denis villeneuve",
+      "frank herbert",
+      "rebecca ferguson",
+      "dune part one",
+      "dune messiah",
+      "muad’dib",
+      "melange",
+      "chani"
+    ],
+    "href": "/scenarios/paul-freezes-for-the-hunter-seeker"
+  },
+  {
+    "kind": "scenario",
+    "title": "Paul Threatens the Spice Fields",
+    "subtitle": "Dune: Part Two",
+    "keywords": [
+      "Dune: Part Two",
+      "Dune",
+      "Systemic",
+      "Systemic & Structural Risks",
+      "Concentration of Power",
+      "Infrastructure Dependence",
+      "Critical-Infrastructure Dependence on AI",
+      "Paul orders Gurney to warn the ships in orbit that if the Great Houses attack, he’ll destroy every spice field on Arrakis with his family’s atomics.",
+      "The Houses have fleets, but their navigators need spice to travel between stars. If essential services all depend on one AI provider, that company can dictate terms by threatening to cut off access. The threat carries weight even if the provider never follows through.",
+      "Arrakis is the only known source of spice. An AI customer may be able to switch providers or run a model locally."
+    ],
+    "supplementalKeywords": [
+      "josh brolin",
+      "muad’dib",
+      "spacing guild",
+      "nuclear ultimatum",
+      "imperial throne room",
+      "science fiction",
+      "epic",
+      "space opera",
+      "paul atreides",
+      "chani",
+      "fremen",
+      "arrakis",
+      "house harkonnen",
+      "spice melange",
+      "sandworms",
+      "revenge",
+      "prophecy",
+      "frank herbert",
+      "denis villeneuve",
+      "dune messiah",
+      "melange"
+    ],
+    "href": "/scenarios/paul-threatens-the-spice-fields"
+  },
+  {
+    "kind": "scenario",
     "title": "Peter Bypasses Training Wheels",
     "subtitle": "Spider-Man: Homecoming",
     "keywords": [
@@ -13390,6 +13518,40 @@
   },
   {
     "kind": "scenario",
+    "title": "Scytale Switches Off Hayt",
+    "subtitle": "Dune: Part Three",
+    "keywords": [
+      "Dune: Part Three",
+      "Dune",
+      "Security",
+      "Security & Governance Risks",
+      "Supply-Chain Threats",
+      "AI Control",
+      "AI Supply-Chain and Insider Threats",
+      "AI Control and Containment",
+      "Scytale speaks a single word and disables Hayt, the man the Tleilaxu made from Duncan Idaho’s remains.",
+      "Paul relies on a protector whose makers kept a way to disable him. A supplier could build a hidden command into an AI security monitor that silences it just when an intruder needs to slip past. Routine tests could all pass without anyone trying that word.",
+      "Hayt is a conscious human ghola. The command stops him, and the film never shows it turning him into Paul’s assassin."
+    ],
+    "supplementalKeywords": [
+      "jason momoa",
+      "robert pattinson",
+      "face dancer",
+      "bene tleilax",
+      "kill switch",
+      "dune messiah",
+      "denis villeneuve",
+      "frank herbert",
+      "zendaya",
+      "timothée chalamet",
+      "muad’dib",
+      "melange",
+      "chani"
+    ],
+    "href": "/scenarios/scytale-switches-off-hayt"
+  },
+  {
+    "kind": "scenario",
     "title": "Selina’s Final Sacrifice",
     "subtitle": "Veep",
     "keywords": [
@@ -15097,6 +15259,32 @@
       "genetic determinism"
     ],
     "href": "/scenarios/the-borrowed-heartbeat"
+  },
+  {
+    "kind": "scenario",
+    "title": "The Capitol Rewrites Haymitch",
+    "subtitle": "The Hunger Games: Sunrise on the Reaping",
+    "keywords": [
+      "The Hunger Games: Sunrise on the Reaping",
+      "Malicious use",
+      "Malicious Use Risks",
+      "AI Disinformation",
+      "AI Disinformation and Influence Operations",
+      "At his victory ceremony, Haymitch watches a cut of the Games that makes him look like a coward who abandoned his allies. Plutarch edited the footage for the Capitol.",
+      "An AI video editor asked to discredit someone could keep the shot of them running away and cut the shot that shows why. A fact-checker could authenticate every frame and still miss the lie.",
+      "A human editor shapes the broadcast for a regime that controls what the audience gets to see. The scene shows deliberate propaganda."
+    ],
+    "supplementalKeywords": [
+      "joseph zada",
+      "jesse plemons",
+      "highlight reel",
+      "district 12",
+      "second quarter quell",
+      "francis lawrence",
+      "suzanne collins",
+      "mckenna grace"
+    ],
+    "href": "/scenarios/the-capitol-rewrites-haymitch"
   },
   {
     "kind": "scenario",
@@ -18003,6 +18191,7 @@
     "subtitle": "Dune: Part Two",
     "keywords": [
       "Dune: Part Two",
+      "Dune",
       "Malicious use",
       "Systemic",
       "Security",
@@ -18040,7 +18229,12 @@
       "spice melange",
       "sandworms",
       "revenge",
-      "prophecy"
+      "prophecy",
+      "frank herbert",
+      "denis villeneuve",
+      "dune messiah",
+      "muad’dib",
+      "melange"
     ],
     "href": "/scenarios/the-planted-prophecy"
   },
@@ -22446,6 +22640,32 @@
   },
   {
     "kind": "source",
+    "title": "Avengers: Doomsday",
+    "subtitle": "Movie",
+    "keywords": [
+      "Three Earths are on a collision course. The Avengers, X-Men and Fantastic Four enlist Victor von Doom to help save all three.",
+      "MCU",
+      "IMDb",
+      "Rotten Tomatoes",
+      "YouTube trailer"
+    ],
+    "supplementalKeywords": [
+      "anthony russo",
+      "joe russo",
+      "robert downey jr.",
+      "pedro pascal",
+      "marvel studios",
+      "avengers 5",
+      "marvel",
+      "mcu",
+      "superheroes",
+      "avengers",
+      "shared universe"
+    ],
+    "href": "/sources/avengers-doomsday"
+  },
+  {
+    "kind": "source",
     "title": "Avengers: Infinity War",
     "subtitle": "Movie",
     "keywords": [
@@ -23482,10 +23702,60 @@
   },
   {
     "kind": "source",
+    "title": "Dune",
+    "subtitle": "Movie",
+    "keywords": [
+      "Paul Atreides travels to Arrakis when his family takes charge of the only planet that produces spice. A betrayal forces Paul and his mother into the desert.",
+      "Dune",
+      "IMDb",
+      "Rotten Tomatoes",
+      "YouTube trailer"
+    ],
+    "supplementalKeywords": [
+      "denis villeneuve",
+      "frank herbert",
+      "timothée chalamet",
+      "rebecca ferguson",
+      "dune part one",
+      "dune messiah",
+      "muad’dib",
+      "melange",
+      "chani"
+    ],
+    "href": "/sources/dune"
+  },
+  {
+    "kind": "source",
+    "title": "Dune: Part Three",
+    "subtitle": "Movie",
+    "keywords": [
+      "Years after Paul Atreides takes the throne, Chani fights to free the Fremen from his rule. A conspiracy brings a familiar face back into the imperial court.",
+      "Dune",
+      "IMDb",
+      "Rotten Tomatoes",
+      "YouTube trailer"
+    ],
+    "supplementalKeywords": [
+      "dune messiah",
+      "denis villeneuve",
+      "frank herbert",
+      "zendaya",
+      "timothée chalamet",
+      "jason momoa",
+      "robert pattinson",
+      "muad’dib",
+      "melange",
+      "chani"
+    ],
+    "href": "/sources/dune-part-three"
+  },
+  {
+    "kind": "source",
     "title": "Dune: Part Two",
     "subtitle": "Movie",
     "keywords": [
       "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family. Denis Villeneuve's science-fiction epic adapts the second half of Frank Herbert's Dune.",
+      "Dune",
       "IMDb",
       "Rotten Tomatoes",
       "YouTube trailer"
@@ -23502,7 +23772,12 @@
       "spice melange",
       "sandworms",
       "revenge",
-      "prophecy"
+      "prophecy",
+      "frank herbert",
+      "denis villeneuve",
+      "dune messiah",
+      "muad’dib",
+      "melange"
     ],
     "href": "/sources/dune-part-two"
   },
@@ -27680,6 +27955,26 @@
       "rebellion"
     ],
     "href": "/sources/the-hunger-games"
+  },
+  {
+    "kind": "source",
+    "title": "The Hunger Games: Sunrise on the Reaping",
+    "subtitle": "Movie",
+    "keywords": [
+      "On his sixteenth birthday, Haymitch Abernathy is sent to the fiftieth Hunger Games. With twice the usual number of tributes in the arena, he joins a plot to bring down the Games from within.",
+      "IMDb",
+      "Rotten Tomatoes",
+      "YouTube trailer"
+    ],
+    "supplementalKeywords": [
+      "francis lawrence",
+      "suzanne collins",
+      "joseph zada",
+      "jesse plemons",
+      "mckenna grace",
+      "second quarter quell"
+    ],
+    "href": "/sources/the-hunger-games-sunrise-on-the-reaping"
   },
   {
     "kind": "source",
