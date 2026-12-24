@@ -117,6 +117,15 @@ describe('meme candidate batch validation', () => {
     expect(() => parseMemeCandidateBatch(unsafe)).toThrow('local file path')
   })
 
+  it('reserves the liked export selector', () => {
+    const batch = makeBatch()
+    candidate(batch).id = 'liked'
+
+    expect(() => parseMemeCandidateBatch(batch)).toThrow(
+      'Reserved candidate ID'
+    )
+  })
+
   it('requires complete renders and safe provenance', () => {
     const batch = makeBatch()
 
@@ -202,8 +211,7 @@ describe('feedback and export identity', () => {
     const full = buildMemeReviewExport(prepared, {
       'candidate-1': {
         rating: 'liked',
-        feedback: 'Keep the visual',
-        approvedForUpload: true
+        feedback: 'Keep the visual'
       }
     })
 
@@ -229,8 +237,7 @@ describe('feedback and export identity', () => {
     const backup = buildMemeReviewExport(prepared, {
       'candidate-1': {
         rating: 'liked',
-        feedback: 'Keep this version',
-        approvedForUpload: true
+        feedback: 'Keep this version'
       }
     })
 
@@ -259,29 +266,39 @@ describe('feedback and export identity', () => {
     ).toEqual({
       'candidate-1': {
         rating: 'liked',
-        feedback: 'Keep this version',
-        approvedForUpload: true
+        feedback: 'Keep this version'
       }
     })
   })
 
-  it('separates likes from approval and copies exact caption and Notion identity', async () => {
+  it('copies only likes with their exact caption and Notion identity', async () => {
     const { batch, manifestPath } = await stageBatch()
-    const prepared = await prepareMemeCandidateBatch(batch, manifestPath)
 
-    const liked = {
-      'candidate-1': {
-        rating: 'liked' as const,
-        feedback: 'Keep the image',
-        approvedForUpload: false
-      }
+    for (const id of ['pass', 'note', 'untouched']) {
+      scenario(batch).candidates.push({ ...candidate(batch), id })
     }
 
-    expect(
-      buildMemeReviewExport(prepared, liked, 'approved').candidates
-    ).toEqual([])
+    const prepared = await prepareMemeCandidateBatch(batch, manifestPath)
 
-    const copied = buildMemeReviewExport(prepared, liked)
+    const reviews = {
+      'candidate-1': { rating: 'liked', feedback: 'Keep the image' },
+      pass: { rating: 'disliked', feedback: '' },
+      note: { rating: 'unrated', feedback: 'Try a different frame' }
+    } as const
+
+    const copied = buildMemeReviewExport(prepared, reviews, 'liked')
+
+    expect(copied.candidates.map((entry) => entry.candidateId)).toEqual([
+      'candidate-1'
+    ])
+
+    expect(
+      buildMemeReviewExport(prepared, reviews).candidates.map(
+        (entry) => entry.candidateId
+      )
+    ).toEqual(['candidate-1', 'pass', 'note'])
+
+    expect(first(copied.candidates).review).toEqual(reviews['candidate-1'])
 
     expect(first(copied.candidates).scenario.notionPageUrl).toBe(
       'https://app.notion.com/p/12345678123412341234123456789abc'
@@ -294,8 +311,6 @@ describe('feedback and export identity', () => {
     expect(first(copied.candidates).candidate.artifactPath).toContain(
       'meme.png'
     )
-
-    expect(first(copied.candidates).review.feedback).toBe('Keep the image')
   })
 
   it('restores only matching batch, candidate fingerprint, and artifact hash', async () => {
@@ -307,8 +322,7 @@ describe('feedback and export identity', () => {
       {
         'candidate-1': {
           rating: 'liked',
-          feedback: 'Yes',
-          approvedForUpload: true
+          feedback: 'Yes'
         }
       },
       'all'
@@ -323,12 +337,8 @@ describe('feedback and export identity', () => {
     )
 
     expect(
-      first(
-        Object.values(
-          restoreMemeReviewFeedback(batch.batchId, bindings, backup).restored
-        )
-      ).approvedForUpload
-    ).toBe(true)
+      restoreMemeReviewFeedback(batch.batchId, bindings, backup).restored
+    ).toEqual({ 'candidate-1': { rating: 'liked', feedback: 'Yes' } })
 
     expect(() =>
       restoreMemeReviewFeedback('another-batch', bindings, backup)
@@ -350,16 +360,54 @@ describe('feedback and export identity', () => {
     expect(
       restoreMemeReviewFeedback(batch.batchId, bindings, changed)
     ).toMatchObject({ restored: {}, skipped: 1 })
+  })
 
-    first(backup.candidates).review.rating = 'disliked'
+  it('restores old backups without carrying forward upload flags', async () => {
+    const { batch, manifestPath } = await stageBatch()
+    const prepared = await prepareMemeCandidateBatch(batch, manifestPath)
+    const backup = buildMemeReviewExport(prepared, {}, 'all')
+    const entry = first(backup.candidates)
+
+    const legacy = {
+      ...backup,
+      candidates: [
+        {
+          ...entry,
+          review: {
+            rating: 'liked',
+            feedback: 'Keep',
+            approvedForUpload: false
+          }
+        }
+      ]
+    }
+
+    const { restored, skipped } = restoreMemeReviewFeedback(
+      batch.batchId,
+      backup.candidates,
+      legacy
+    )
+
+    expect(skipped).toBe(0)
+
+    expect(restored['candidate-1']).toEqual({
+      rating: 'liked',
+      feedback: 'Keep'
+    })
 
     expect(
-      first(
-        Object.values(
-          restoreMemeReviewFeedback(batch.batchId, bindings, backup).restored
-        )
-      ).approvedForUpload
-    ).toBe(false)
+      buildMemeReviewExport(prepared, restored, 'liked').candidates
+    ).toHaveLength(1)
+  })
+
+  it('renders a liked export without the extra approval controls', async () => {
+    const { batch, root, manifestPath } = await stageBatch()
+    const prepared = await prepareMemeCandidateBatch(batch, manifestPath)
+    const html = renderMemeCandidateReview(prepared, join(root, 'review.html'))
+    expect(html).toContain('data-copy="liked"')
+    expect(html).not.toContain('data-approval')
+    expect(html).not.toContain('approvedForUpload')
+    expect(html).not.toContain('data-copy="approved"')
   })
 
   it('escapes captions and embedded JSON so content cannot create executable HTML', async () => {

@@ -13,7 +13,7 @@ Produce one unmistakable visual cue + one concrete AI bridge, then stop.
 - Read [references/revision.md](references/revision.md) whenever prior output, ratings, notes, approvals, rejections, or requested fixes are supplied.
 - Read [references/composer-contract.md](references/composer-contract.md) for every finished image, layout change, or plan consumed by a renderer.
 - Read [references/riff.md](references/riff.md) when the user supplies an outside reference (a tweet, meme format, or joke) or wants candidates to pick from and publish to a scenario. It owns staging, candidate count, and publication for one-off memes.
-- Read [references/batch-review.md](references/batch-review.md) after adding scenarios or when generating a set for local human review. It owns batch grouping, feedback export, approval, and optional promotion.
+- Read [references/batch-review.md](references/batch-review.md) after adding scenarios or when generating a set for local human review. It owns batch grouping, rating and feedback exports, and optional publication.
 
 Read every branch that applies. A finished revision normally requires the editorial, revision, and composer references.
 

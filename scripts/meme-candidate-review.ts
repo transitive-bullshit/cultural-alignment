@@ -89,7 +89,6 @@ export type MemeCandidate =
 export type MemeReviewFeedback = {
   rating: 'unrated' | 'liked' | 'disliked'
   feedback: string
-  approvedForUpload: boolean
 }
 
 export type PreparedMemeCandidateBatch = MemeCandidateBatch & {
@@ -124,7 +123,7 @@ export function parseMemeCandidateBatch(value: unknown): MemeCandidateBatch {
     sources.set(scenario.source.id, sourceIdentity)
 
     for (const candidate of scenario.candidates) {
-      if (['all', 'reviewed', 'approved'].includes(candidate.id))
+      if (['all', 'reviewed', 'liked'].includes(candidate.id))
         throw new Error(`Reserved candidate ID: ${candidate.id}`)
 
       if (candidateIds.has(candidate.id))
@@ -288,23 +287,35 @@ export function restoreMemeReviewFeedback(
       binding.sha256 !== entry.sha256 ||
       !review ||
       !['unrated', 'liked', 'disliked'].includes(review.rating) ||
-      typeof review.feedback !== 'string' ||
-      typeof review.approvedForUpload !== 'boolean'
+      typeof review.feedback !== 'string'
     ) {
       skipped++
       continue
     }
 
-    // Disliking a direction always clears any earlier upload approval.
+    // Keep ratings and notes from older backups, ignoring retired fields.
     restored[entry.candidateId] = {
       rating: review.rating,
-      feedback: review.feedback,
-      approvedForUpload:
-        review.approvedForUpload && review.rating !== 'disliked'
+      feedback: review.feedback
     }
   }
 
   return { restored, skipped }
+}
+
+// Shared by the CLI export and the standalone page.
+function matchesSelection(
+  selection: string,
+  id: string,
+  review: MemeReviewFeedback
+) {
+  return (
+    selection === 'all' ||
+    selection === id ||
+    (selection === 'liked' && review.rating === 'liked') ||
+    (selection === 'reviewed' &&
+      (review.rating !== 'unrated' || review.feedback.trim() !== ''))
+  )
 }
 
 export function buildMemeReviewExport(
@@ -324,21 +335,10 @@ export function buildMemeReviewExport(
       scenario.candidates.flatMap((candidate) => {
         const review = feedback[candidate.id] ?? {
           rating: 'unrated',
-          feedback: '',
-          approvedForUpload: false
+          feedback: ''
         }
 
-        const selected =
-          selection === 'all' ||
-          selection === candidate.id ||
-          (selection === 'approved'
-            ? review.approvedForUpload && review.rating !== 'disliked'
-            : selection === 'reviewed' &&
-              (review.rating !== 'unrated' ||
-                review.feedback.trim() !== '' ||
-                review.approvedForUpload))
-
-        if (!selected) return []
+        if (!matchesSelection(selection, candidate.id, review)) return []
         const candidateFingerprint = batch.candidateFingerprints[candidate.id]
 
         if (!candidateFingerprint)
@@ -357,11 +357,7 @@ export function buildMemeReviewExport(
               notionPageUrl: `https://app.notion.com/p/${scenario.id.replaceAll('-', '')}`
             },
             candidate,
-            review: {
-              ...review,
-              approvedForUpload:
-                review.approvedForUpload && review.rating !== 'disliked'
-            }
+            review: { rating: review.rating, feedback: review.feedback }
           }
         ]
       })
@@ -429,7 +425,6 @@ export function renderMemeCandidateReview(
         <details><summary>Candidate details</summary><p>Recognition hinge: ${escapeHtml(candidate.recognitionHinge)}</p>${candidate.noveltyNote ? `<p>Novelty: ${escapeHtml(candidate.noveltyNote)}</p>` : ''}${candidate.visualSource ? `<p>Visual: ${escapeHtml(candidate.visualSource.description)}${candidate.visualSource.provenanceUrl ? ` <a href="${escapeHtml(candidate.visualSource.provenanceUrl)}" target="_blank" rel="noreferrer">Provenance ↗</a>` : ''}</p>` : ''}<p><a href="${escapeHtml(href(candidate.fixturePath))}">Fixture</a> · <a href="${escapeHtml(href(candidate.intentPath))}">Intent</a></p></details>
         <div class="votes" role="group" aria-label="Rate ${escapeHtml(candidate.id)}"><button type="button" data-rating="liked" aria-pressed="false">Like</button><button type="button" data-rating="disliked" aria-pressed="false">Dislike</button><button type="button" data-rating="unrated" aria-pressed="true">Unrated</button></div>
         <label>Feedback<textarea data-feedback rows="3" placeholder="What should change or stay?"></textarea></label>
-        <label class="approval"><input type="checkbox" data-approval> Approve this exact candidate for upload</label>
         <button type="button" data-copy="${escapeHtml(candidate.id)}">Copy candidate data</button>
       </article>`
         )
@@ -447,20 +442,21 @@ export function renderMemeCandidateReview(
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>${escapeHtml(batch.title)}</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f5f3;color:#20201f;font:16px/1.45 system-ui,sans-serif}header,main{max-width:1500px;margin:auto;padding:24px}header{padding-bottom:12px}h1{font-size:28px;margin:0 0 8px}h2{margin-top:30px;border-bottom:1px solid #bbb;padding-bottom:8px}h3{font-size:21px;margin:24px 0 8px}h3 a{font-size:14px;font-weight:400}p{margin:8px 0}a{color:#174e86}button,select,input,textarea{font:inherit}button,select,input[type=search]{padding:8px 12px;border:1px solid #aaa;border-radius:5px;background:white;color:inherit}button{cursor:pointer}button:hover{background:#eee}button[aria-pressed=true]{background:#263e38;color:#fff;border-color:#263e38}button[data-rating=disliked][aria-pressed=true]{background:#7c3333}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1673c9;outline-offset:2px}.toolbar{position:sticky;top:0;z-index:1;background:#f5f5f3;box-shadow:0 2px 4px #0001;padding:12px 24px}.toolbar-inner{max-width:1452px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.toolbar input[type=search]{flex:1;min-width:170px}.toolbar label{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0}.toolbar select{max-width:100%;min-width:0}.toolbar p{width:100%;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:6px 16px}nav a{font-size:14px}.candidate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px}.candidate{background:white;border:1px solid #ccc;border-radius:8px;padding:14px;min-width:0}.candidate> a{display:block}.candidate img{width:100%;height:auto;display:block;border-radius:3px;background:#ddd}.candidate p{overflow-wrap:anywhere}.caption{font-weight:650;font-size:18px}.votes{display:flex;gap:8px;margin-top:12px}label{display:block}textarea{width:100%;padding:8px;border:1px solid #aaa;border-radius:4px;resize:vertical;margin:5px 0 8px}.approval{display:flex;gap:7px;align-items:flex-start;margin-bottom:12px;font-size:14px}.approval input{margin-top:4px}details{font-size:14px;margin:10px 0}summary{cursor:pointer}.existing{width:220px;max-width:100%;height:auto;margin:8px 8px 0 0}[hidden]{display:none!important}#clipboard-fallback{max-width:1452px;margin:12px auto 0;padding:12px;background:#fff;border:1px solid #aaa}#clipboard-fallback textarea{height:130px}#status{min-height:21px}section{scroll-margin-top:var(--toolbar-offset,225px)}@media(max-width:600px){header,main{padding:16px}.toolbar{position:static;padding:10px 16px}.candidate-grid{grid-template-columns:1fr}.toolbar-inner>button{font-size:14px}}
+*{box-sizing:border-box}body{margin:0;background:#f5f5f3;color:#20201f;font:16px/1.45 system-ui,sans-serif}header,main{max-width:1500px;margin:auto;padding:24px}header{padding-bottom:12px}h1{font-size:28px;margin:0 0 8px}h2{margin-top:30px;border-bottom:1px solid #bbb;padding-bottom:8px}h3{font-size:21px;margin:24px 0 8px}h3 a{font-size:14px;font-weight:400}p{margin:8px 0}a{color:#174e86}button,select,input,textarea{font:inherit}button,select,input[type=search]{padding:8px 12px;border:1px solid #aaa;border-radius:5px;background:white;color:inherit}button{cursor:pointer}button:hover{background:#eee}button[aria-pressed=true]{background:#263e38;color:#fff;border-color:#263e38}button[data-rating=disliked][aria-pressed=true]{background:#7c3333}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #1673c9;outline-offset:2px}.toolbar{position:sticky;top:0;z-index:1;background:#f5f5f3;box-shadow:0 2px 4px #0001;padding:12px 24px}.toolbar-inner{max-width:1452px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px}.toolbar input[type=search]{flex:1;min-width:170px}.toolbar label{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-width:0}.toolbar select{max-width:100%;min-width:0}.toolbar p{width:100%;font-size:14px}nav{display:flex;flex-wrap:wrap;gap:6px 16px}nav a{font-size:14px}.candidate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px}.candidate{background:white;border:1px solid #ccc;border-radius:8px;padding:14px;min-width:0}.candidate> a{display:block}.candidate img{width:100%;height:auto;display:block;border-radius:3px;background:#ddd}.candidate p{overflow-wrap:anywhere}.caption{font-weight:650;font-size:18px}.votes{display:flex;gap:8px;margin-top:12px}label{display:block}textarea{width:100%;padding:8px;border:1px solid #aaa;border-radius:4px;resize:vertical;margin:5px 0 8px}details{font-size:14px;margin:10px 0}summary{cursor:pointer}.existing{width:220px;max-width:100%;height:auto;margin:8px 8px 0 0}[hidden]{display:none!important}#clipboard-fallback{max-width:1452px;margin:12px auto 0;padding:12px;background:#fff;border:1px solid #aaa}#clipboard-fallback textarea{height:130px}#status{min-height:21px}section{scroll-margin-top:var(--toolbar-offset,225px)}@media(max-width:600px){header,main{padding:16px}.toolbar{position:static;padding:10px 16px}.candidate-grid{grid-template-columns:1fr}.toolbar-inner>button{font-size:14px}}
 </style></head><body>
-<header><h1>${escapeHtml(batch.title)}</h1><p>Every image is a candidate. Like, dislike, or leave feedback. Upload approval is a separate choice; nothing is uploaded from this page.</p><p>Feedback saves in this browser for this batch. Export a backup before changing browsers or local URLs.</p><details><summary>Jump to a media source (${sources.length})</summary><nav aria-label="Media sources">${sources.map((source) => `<a href="#source-${escapeHtml(source.id)}" data-source-link="${escapeHtml(source.id)}">${escapeHtml(source.title)}</a>`).join('')}</nav></details></header>
+<header><h1>${escapeHtml(batch.title)}</h1><p>Like, dislike, or leave a candidate unrated. Copy your likes or all reviewed results to share them in chat.</p><p>Feedback saves in this browser for this batch. Export a backup before changing browsers or local URLs.</p><details><summary>Jump to a media source (${sources.length})</summary><nav aria-label="Media sources">${sources.map((source) => `<a href="#source-${escapeHtml(source.id)}" data-source-link="${escapeHtml(source.id)}">${escapeHtml(source.title)}</a>`).join('')}</nav></details></header>
 <div class="toolbar"><div class="toolbar-inner">
 <input type="search" id="search" aria-label="Search candidates" placeholder="Search source, scenario, caption, concept…">
 <label>Source <select id="source-filter"><option value="all">All sources</option>${sources.map((source) => `<option value="${escapeHtml(source.id)}">${escapeHtml(source.title)}</option>`).join('')}</select></label>
-<label>Show <select id="review-filter"><option value="all">All candidates</option><option value="unreviewed">Unreviewed</option><option value="liked">Liked</option><option value="disliked">Disliked</option><option value="feedback">With feedback</option><option value="approved">Approved for upload</option></select></label>
-<button type="button" data-copy="reviewed">Copy reviewed results</button><button type="button" data-copy="approved">Copy approved results</button><button type="button" id="export">Export JSON backup</button><button type="button" id="import">Import backup</button><input hidden type="file" id="import-file" accept="application/json,.json">
+<label>Show <select id="review-filter"><option value="all">All candidates</option><option value="unreviewed">Unreviewed</option><option value="liked">Liked</option><option value="disliked">Disliked</option><option value="feedback">With feedback</option></select></label>
+<button type="button" data-copy="reviewed">Copy reviewed results</button><button type="button" data-copy="liked">Copy liked results</button><button type="button" id="export">Export JSON backup</button><button type="button" id="import">Import backup</button><input hidden type="file" id="import-file" accept="application/json,.json">
 <p id="counts"></p><p id="status" role="status" aria-live="polite"></p></div><div id="clipboard-fallback" hidden><label>Clipboard unavailable. Copy this JSON manually<textarea id="clipboard-text" readonly></textarea></label><button type="button" id="close-clipboard">Close</button></div></div>
 <main>${cards}<p id="empty" hidden>No candidates match these filters</p></main>
 <script>
 'use strict';
 const payload=${inlineJson(browserEntries)};
 const restoreFeedback=${restoreMemeReviewFeedback.toString()};
+const matchesSelection=${matchesSelection.toString()};
 const compactExport=${compactMemeReviewExport.toString()};
 const bindings=payload.candidates.map(({candidateId,candidateFingerprint,sha256})=>({candidateId,candidateFingerprint,sha256}));
 const entries=new Map(payload.candidates.map(entry=>[entry.candidateId,entry]));
@@ -472,13 +468,13 @@ const search=document.querySelector('#search');
 const sourceFilter=document.querySelector('#source-filter');
 const reviewFilter=document.querySelector('#review-filter');
 const message=text=>{status.textContent=text};
-const review=id=>feedback[id]||{rating:'unrated',feedback:'',approvedForUpload:false};
-function exportData(selection){return {...payload,selection,exportedAt:new Date().toISOString(),candidates:payload.candidates.filter(entry=>{const r=review(entry.candidateId);return selection==='all'||selection===entry.candidateId||(selection==='approved'?r.approvedForUpload&&r.rating!=='disliked':selection==='reviewed'&&(r.rating!=='unrated'||r.feedback.trim()||r.approvedForUpload))}).map(entry=>({...entry,review:{...review(entry.candidateId)}}))}}
+const review=id=>feedback[id]||{rating:'unrated',feedback:''};
+function exportData(selection){return {...payload,selection,exportedAt:new Date().toISOString(),candidates:payload.candidates.filter(entry=>matchesSelection(selection,entry.candidateId,review(entry.candidateId))).map(entry=>({...entry,review:{...review(entry.candidateId)}}))}}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify({schemaVersion:1,kind:payload.kind,batchId:payload.batchId,candidates:bindings.filter(binding=>Object.hasOwn(feedback,binding.candidateId)).map(binding=>({...binding,review:review(binding.candidateId)}))}));message('Feedback saved locally')}catch{message('Local saving is unavailable. Export a JSON backup to keep your feedback')}}
-function refreshControls(){for(const card of cards){const r=review(card.dataset.candidate);for(const button of card.querySelectorAll('[data-rating]'))button.setAttribute('aria-pressed',String(button.dataset.rating===r.rating));card.querySelector('[data-feedback]').value=r.feedback;card.querySelector('[data-approval]').checked=r.approvedForUpload}}
-function filter(){const query=search.value.trim().toLocaleLowerCase();let visible=0;let liked=0;let disliked=0;let notes=0;let approved=0;let reviewed=0;for(const card of cards){const entry=entries.get(card.dataset.candidate);const r=review(entry.candidateId);const hasNote=!!r.feedback.trim();const isReviewed=r.rating!=='unrated'||hasNote||r.approvedForUpload;liked+=Number(r.rating==='liked');disliked+=Number(r.rating==='disliked');notes+=Number(hasNote);approved+=Number(r.approvedForUpload);reviewed+=Number(isReviewed);const matchesReview=reviewFilter.value==='all'||(reviewFilter.value==='unreviewed'&&!isReviewed)||(reviewFilter.value===r.rating)||(reviewFilter.value==='feedback'&&hasNote)||(reviewFilter.value==='approved'&&r.approvedForUpload);const searchable=[entry.candidateId,entry.source.title,entry.scenario.title,entry.scenario.scene,...entry.scenario.concepts,...entry.candidate.captionLines,entry.candidate.concept,r.feedback].join(' ').toLocaleLowerCase();card.hidden=!(matchesReview&&(sourceFilter.value==='all'||sourceFilter.value===entry.source.id)&&(!query||searchable.includes(query)));visible+=Number(!card.hidden)}for(const scenario of document.querySelectorAll('.scenario-group'))scenario.hidden=![...scenario.querySelectorAll('[data-candidate]')].some(card=>!card.hidden);for(const source of document.querySelectorAll('.source-group'))source.hidden=![...source.querySelectorAll('.scenario-group')].some(scenario=>!scenario.hidden);document.querySelector('#counts').textContent=visible+' / '+cards.length+' visible · '+reviewed+' reviewed · '+liked+' liked · '+disliked+' disliked · '+notes+' with feedback · '+approved+' approved';document.querySelector('#empty').hidden=visible!==0;const toolbar=document.querySelector('.toolbar');document.documentElement.style.setProperty('--toolbar-offset',(getComputedStyle(toolbar).position==='sticky'?Math.ceil(toolbar.getBoundingClientRect().height)+16:16)+'px')}
+function refreshControls(){for(const card of cards){const r=review(card.dataset.candidate);for(const button of card.querySelectorAll('[data-rating]'))button.setAttribute('aria-pressed',String(button.dataset.rating===r.rating));card.querySelector('[data-feedback]').value=r.feedback}}
+function filter(){const query=search.value.trim().toLocaleLowerCase();let visible=0;let liked=0;let disliked=0;let notes=0;let reviewed=0;for(const card of cards){const entry=entries.get(card.dataset.candidate);const r=review(entry.candidateId);const hasNote=!!r.feedback.trim();const isReviewed=matchesSelection('reviewed',entry.candidateId,r);liked+=Number(r.rating==='liked');disliked+=Number(r.rating==='disliked');notes+=Number(hasNote);reviewed+=Number(isReviewed);const matchesReview=reviewFilter.value==='all'||(reviewFilter.value==='unreviewed'&&!isReviewed)||(reviewFilter.value===r.rating)||(reviewFilter.value==='feedback'&&hasNote);const searchable=[entry.candidateId,entry.source.title,entry.scenario.title,entry.scenario.scene,...entry.scenario.concepts,...entry.candidate.captionLines,entry.candidate.concept,r.feedback].join(' ').toLocaleLowerCase();card.hidden=!(matchesReview&&(sourceFilter.value==='all'||sourceFilter.value===entry.source.id)&&(!query||searchable.includes(query)));visible+=Number(!card.hidden)}for(const scenario of document.querySelectorAll('.scenario-group'))scenario.hidden=![...scenario.querySelectorAll('[data-candidate]')].some(card=>!card.hidden);for(const source of document.querySelectorAll('.source-group'))source.hidden=![...source.querySelectorAll('.scenario-group')].some(scenario=>!scenario.hidden);document.querySelector('#counts').textContent=visible+' / '+cards.length+' visible · '+reviewed+' reviewed · '+liked+' liked · '+disliked+' disliked · '+notes+' with feedback';for(const [selection,count] of [['liked',liked],['reviewed',reviewed]]){const button=document.querySelector('[data-copy="'+selection+'"]');button.textContent='Copy '+selection+' results ('+count+')';button.disabled=count===0}document.querySelector('#empty').hidden=visible!==0;const toolbar=document.querySelector('.toolbar');document.documentElement.style.setProperty('--toolbar-offset',(getComputedStyle(toolbar).position==='sticky'?Math.ceil(toolbar.getBoundingClientRect().height)+16:16)+'px')}
 async function copy(selection){const exported=exportData(selection);const data=JSON.stringify(selection==='reviewed'?compactExport(exported):exported,null,2);try{if(!navigator.clipboard?.writeText)throw new Error('unavailable');await navigator.clipboard.writeText(data);message('Copied '+exported.candidates.length+' candidate(s) with feedback')}catch{const area=document.querySelector('#clipboard-text');document.querySelector('#clipboard-fallback').hidden=false;area.value=data;area.focus();area.select();message('Copy the selected JSON text manually')}}
-for(const card of cards){const id=card.dataset.candidate;for(const button of card.querySelectorAll('[data-rating]'))button.addEventListener('click',()=>{const previous=review(id);const nextRating=previous.rating===button.dataset.rating?'unrated':button.dataset.rating;feedback[id]={...previous,rating:nextRating,approvedForUpload:nextRating==='disliked'?false:previous.approvedForUpload};save();refreshControls();filter()});card.querySelector('[data-feedback]').addEventListener('input',event=>{feedback[id]={...review(id),feedback:event.target.value};save();filter()});card.querySelector('[data-approval]').addEventListener('change',event=>{const previous=review(id);feedback[id]={...previous,rating:event.target.checked&&previous.rating==='disliked'?'unrated':previous.rating,approvedForUpload:event.target.checked};save();refreshControls();filter()})}
+for(const card of cards){const id=card.dataset.candidate;for(const button of card.querySelectorAll('[data-rating]'))button.addEventListener('click',()=>{const previous=review(id);const nextRating=previous.rating===button.dataset.rating?'unrated':button.dataset.rating;feedback[id]={...previous,rating:nextRating};save();refreshControls();filter()});card.querySelector('[data-feedback]').addEventListener('input',event=>{feedback[id]={...review(id),feedback:event.target.value};save();filter()})}
 for(const button of document.querySelectorAll('[data-copy]'))button.addEventListener('click',()=>copy(button.dataset.copy));
 search.addEventListener('input',filter);sourceFilter.addEventListener('change',()=>{filter();document.querySelector('.source-group:not([hidden])')?.scrollIntoView({block:'start'})});reviewFilter.addEventListener('change',filter);window.addEventListener('resize',filter);
 for(const link of document.querySelectorAll('[data-source-link]'))link.addEventListener('click',()=>{sourceFilter.value=link.dataset.sourceLink;search.value='';reviewFilter.value='all';filter()});
